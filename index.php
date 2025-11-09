@@ -7,7 +7,7 @@ if (!file_exists($data_dir)) {
 
 $recent_file = $data_dir . '/recent.json';
 
-// Fonction pour ajouter un paste à la liste des récents
+// Function to add a paste to recent list
 function addToRecent($id, $type, $filename = null) {
     global $recent_file;
     
@@ -16,7 +16,7 @@ function addToRecent($id, $type, $filename = null) {
         $recent = json_decode(file_get_contents($recent_file), true) ?? [];
     }
     
-    // Ajouter le nouveau paste en tête
+    // Add new paste at the top
     array_unshift($recent, [
         'id' => $id,
         'type' => $type,
@@ -24,13 +24,13 @@ function addToRecent($id, $type, $filename = null) {
         'date' => time()
     ]);
     
-    // Garder seulement les 20 derniers
+    // Keep only the last 20
     $recent = array_slice($recent, 0, 20);
     
     file_put_contents($recent_file, json_encode($recent, JSON_PRETTY_PRINT));
 }
 
-// Fonction pour récupérer les récents
+// Function to get recent pastes
 function getRecent() {
     global $recent_file;
     
@@ -41,18 +41,18 @@ function getRecent() {
     return json_decode(file_get_contents($recent_file), true) ?? [];
 }
 
-// Fonction pour générer un ID court (6 caractères)
+// Function to generate a short ID (6 characters)
 function generateShortId() {
     return substr(str_shuffle('abcdefghijklmnopqrstuvwxyz0123456789'), 0, 6);
 }
 
-// Route : Suppression d'un paste
+// Route: Delete a paste
 if (isset($_GET['delete']) && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = preg_replace('/[^a-z0-9]/', '', $_GET['delete']);
     $file = $data_dir . '/' . $id . '.txt';
     $meta_file = $data_dir . '/' . $id . '.meta';
     
-    // Supprimer les fichiers
+    // Delete files
     if (file_exists($file)) {
         unlink($file);
     }
@@ -60,7 +60,7 @@ if (isset($_GET['delete']) && $_SERVER['REQUEST_METHOD'] === 'POST') {
         unlink($meta_file);
     }
     
-    // Retirer de la liste des récents
+    // Remove from recent list
     if (file_exists($recent_file)) {
         $recent = json_decode(file_get_contents($recent_file), true) ?? [];
         $recent = array_filter($recent, function($item) use ($id) {
@@ -73,7 +73,7 @@ if (isset($_GET['delete']) && $_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
-// Route : Téléchargement direct d'un fichier
+// Route: Direct file download
 if (isset($_GET['download'])) {
     $id = preg_replace('/[^a-z0-9]/', '', $_GET['download']);
     $file = $data_dir . '/' . $id . '.txt';
@@ -89,7 +89,7 @@ if (isset($_GET['download'])) {
     }
 }
 
-// Route : Affichage d'un paste
+// Route: Display a paste
 if (isset($_GET['id'])) {
     $id = preg_replace('/[^a-z0-9]/', '', $_GET['id']);
     $file = $data_dir . '/' . $id . '.txt';
@@ -100,33 +100,33 @@ if (isset($_GET['id'])) {
         $is_file = file_exists($meta_file);
         
         if ($is_file) {
-            // C'est un fichier uploadé - afficher la page de partage
+            // It's an uploaded file - display share page
             $meta = json_decode(file_get_contents($meta_file), true);
             $download_url = '/download/' . $id;
             $share_url = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . '/' . $id;
             
             echo '<!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fichier - ' . htmlspecialchars($id) . '</title>
+    <title>File - ' . htmlspecialchars($id) . '</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-900 text-gray-100 min-h-screen flex items-center justify-center p-4">
     <div class="max-w-4xl w-full">
         <div class="flex justify-between items-center mb-6">
-            <h1 class="text-2xl font-bold">📁 Fichier partagé</h1>
-            <a href="/" class="text-blue-400 hover:text-blue-300">← Nouveau</a>
+            <h1 class="text-2xl font-bold">📁 Shared File</h1>
+            <a href="/" class="text-blue-400 hover:text-blue-300">← New</a>
         </div>
         <div class="bg-gray-800 rounded-lg p-6 shadow-xl">
             <div class="mb-6">
-                <p class="text-gray-400 text-sm mb-2">Nom du fichier</p>
+                <p class="text-gray-400 text-sm mb-2">Filename</p>
                 <p class="text-lg font-medium">' . htmlspecialchars($meta['filename']) . '</p>
             </div>
             
             <div class="mb-6">
-                <p class="text-gray-400 text-sm mb-2">Lien de partage</p>
+                <p class="text-gray-400 text-sm mb-2">Share link</p>
                 <div class="flex gap-2">
                     <input 
                         type="text" 
@@ -139,7 +139,7 @@ if (isset($_GET['id'])) {
                         onclick="copyUrl()" 
                         class="bg-blue-600 hover:bg-blue-700 px-4 rounded-lg text-sm font-medium transition"
                     >
-                        Copier
+                        Copy
                     </button>
                 </div>
             </div>
@@ -148,7 +148,7 @@ if (isset($_GET['id'])) {
                 href="' . htmlspecialchars($download_url) . '" 
                 class="block w-full bg-green-600 hover:bg-green-700 text-white text-center font-medium py-3 px-6 rounded-lg transition duration-200"
             >
-                Télécharger le fichier 📥
+                Download file 📥
             </a>
         </div>
     </div>
@@ -159,10 +159,10 @@ if (isset($_GET['id'])) {
             input.select();
             document.execCommand("copy");
             
-            // Feedback visuel
+            // Visual feedback
             const btn = event.target;
             const originalText = btn.textContent;
-            btn.textContent = "✓ Copié !";
+            btn.textContent = "✓ Copied!";
             setTimeout(() => {
                 btn.textContent = originalText;
             }, 2000);
@@ -174,7 +174,7 @@ if (isset($_GET['id'])) {
         }
         
         echo '<!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -185,13 +185,13 @@ if (isset($_GET['id'])) {
     <div class="max-w-4xl w-full">
         <div class="flex justify-between items-center mb-6">
             <h1 class="text-2xl font-bold">📋 Paste</h1>
-            <a href="/" class="text-blue-400 hover:text-blue-300">← Nouveau</a>
+            <a href="/" class="text-blue-400 hover:text-blue-300">← New</a>
         </div>
         <div class="bg-gray-800 rounded-lg p-6 shadow-xl">
             <div class="flex justify-between items-center mb-4">
                 <code class="text-sm text-gray-400">' . htmlspecialchars($id) . '</code>
                 <button onclick="navigator.clipboard.writeText(document.getElementById(\'content\').textContent)" class="text-blue-400 hover:text-blue-300 text-sm">
-                    Copier
+                    Copy
                 </button>
             </div>
             <pre id="content" class="bg-gray-900 p-4 rounded overflow-x-auto text-sm">' . htmlspecialchars($content) . '</pre>
@@ -203,7 +203,7 @@ if (isset($_GET['id'])) {
     } else {
         http_response_code(404);
         echo '<!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -213,8 +213,8 @@ if (isset($_GET['id'])) {
 <body class="bg-gray-900 text-gray-100 min-h-screen flex items-center justify-center">
     <div class="text-center">
         <h1 class="text-4xl font-bold mb-4">404</h1>
-        <p class="text-gray-400 mb-4">Paste introuvable</p>
-        <a href="/" class="text-blue-400 hover:text-blue-300">← Retour</a>
+        <p class="text-gray-400 mb-4">Paste not found</p>
+        <a href="/" class="text-blue-400 hover:text-blue-300">← Back</a>
     </div>
 </body>
 </html>';
@@ -222,28 +222,28 @@ if (isset($_GET['id'])) {
     }
 }
 
-// Route : Création d'un paste
+// Route: Create a paste
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = generateShortId();
     
-    // Vérifier si l'ID existe déjà (peu probable mais soyons sûrs)
+    // Check if ID already exists (unlikely but let's be sure)
     while (file_exists($data_dir . '/' . $id . '.txt')) {
         $id = generateShortId();
     }
     
     if (isset($_FILES['file']) && $_FILES['file']['error'] === 0) {
-        // Upload de fichier
+        // File upload
         $content = file_get_contents($_FILES['file']['tmp_name']);
         file_put_contents($data_dir . '/' . $id . '.txt', $content);
         
-        // Sauvegarder les métadonnées
+        // Save metadata
         $meta = ['filename' => $_FILES['file']['name']];
         file_put_contents($data_dir . '/' . $id . '.meta', json_encode($meta));
         
-        // Ajouter aux récents
+        // Add to recent
         addToRecent($id, 'file', $_FILES['file']['name']);
     } else {
-        // Texte simple
+        // Simple text
         $content = $_POST['text'] ?? '';
         if (empty(trim($content))) {
             header('Location: /');
@@ -251,20 +251,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         file_put_contents($data_dir . '/' . $id . '.txt', $content);
         
-        // Ajouter aux récents
+        // Add to recent
         addToRecent($id, 'text');
     }
     
-    // Redirection vers le paste avec URL propre
+    // Redirect to paste with clean URL
     header('Location: /' . $id);
     exit;
 }
 
-// Page d'accueil
+// Homepage
 $recent = getRecent();
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -279,24 +279,24 @@ $recent = getRecent();
             <form method="POST" enctype="multipart/form-data" id="pasteForm">
                 <!-- Textarea -->
                 <div class="mb-6">
-                    <label class="block text-sm font-medium mb-2 text-gray-300">Texte</label>
+                    <label class="block text-sm font-medium mb-2 text-gray-300">Text</label>
                     <textarea 
                         name="text" 
                         id="textInput"
                         rows="12" 
                         class="w-full bg-gray-900 border border-gray-700 rounded-lg p-4 text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm"
-                        placeholder="Collez votre texte ici..."
+                        placeholder="Paste your text here..."
                     ></textarea>
                 </div>
                 
-                <!-- OU -->
+                <!-- OR -->
                 <div class="text-center mb-6">
-                    <span class="text-gray-500 text-sm">OU</span>
+                    <span class="text-gray-500 text-sm">OR</span>
                 </div>
                 
-                <!-- Upload de fichier -->
+                <!-- File upload -->
                 <div class="mb-6">
-                    <label class="block text-sm font-medium mb-2 text-gray-300">Fichier</label>
+                    <label class="block text-sm font-medium mb-2 text-gray-300">File</label>
                     <input 
                         type="file" 
                         name="file"
@@ -305,19 +305,19 @@ $recent = getRecent();
                     >
                 </div>
                 
-                <!-- Bouton -->
+                <!-- Button -->
                 <button 
                     type="submit"
                     class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-6 rounded-lg transition duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-800"
                 >
-                    Partager 🚀
+                    Share 🚀
                 </button>
             </form>
         </div>
         
         <?php if (!empty($recent)): ?>
         <div class="bg-gray-800 rounded-lg p-6 shadow-xl">
-            <h2 class="text-xl font-bold mb-4">📝 Derniers envois</h2>
+            <h2 class="text-xl font-bold mb-4">📝 Recent shares</h2>
             <div class="space-y-2">
                 <?php foreach ($recent as $item): ?>
                     <div class="flex items-center gap-2 bg-gray-900 hover:bg-gray-700 rounded-lg p-3 transition duration-200">
@@ -331,7 +331,7 @@ $recent = getRecent();
                                     if ($item['type'] === 'file') {
                                         echo htmlspecialchars($item['filename']);
                                     } else {
-                                        // Lire le début du texte pour l'aperçu
+                                        // Read beginning of text for preview
                                         $paste_file = $data_dir . '/' . $item['id'] . '.txt';
                                         if (file_exists($paste_file)) {
                                             $content = file_get_contents($paste_file);
@@ -341,22 +341,22 @@ $recent = getRecent();
                                             }
                                             echo htmlspecialchars($preview);
                                         } else {
-                                            echo 'Texte';
+                                            echo 'Text';
                                         }
                                     }
                                     ?>
                                 </div>
                                 <div class="text-xs text-gray-500">
-                                    <?php echo date('d/m/Y H:i', $item['date']); ?>
+                                    <?php echo date('m/d/Y H:i', $item['date']); ?>
                                 </div>
                             </div>
                             <code class="text-sm text-blue-400 flex-shrink-0"><?php echo htmlspecialchars($item['id']); ?></code>
                         </a>
-                        <form method="POST" action="/?delete=<?php echo htmlspecialchars($item['id']); ?>" onsubmit="return confirm('Supprimer ce paste ?');" class="flex-shrink-0">
+                        <form method="POST" action="/?delete=<?php echo htmlspecialchars($item['id']); ?>" onsubmit="return confirm('Delete this paste?');" class="flex-shrink-0">
                             <button 
                                 type="submit"
                                 class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded transition duration-200"
-                                title="Supprimer"
+                                title="Delete"
                             >
                                 🗑️
                             </button>
@@ -368,12 +368,12 @@ $recent = getRecent();
         <?php endif; ?>
         
         <p class="text-center text-gray-500 text-sm mt-6">
-            Ultra simple. Ultra rapide. URLs ultra courtes.
+            Ultra simple. Ultra fast. Ultra short URLs.
         </p>
     </div>
     
     <script>
-        // Désactiver le textarea si un fichier est sélectionné
+        // Disable textarea if a file is selected
         document.getElementById('fileInput').addEventListener('change', function() {
             if (this.files.length > 0) {
                 document.getElementById('textInput').disabled = true;
@@ -384,7 +384,7 @@ $recent = getRecent();
             }
         });
         
-        // Désactiver le fichier si du texte est saisi
+        // Disable file if text is entered
         document.getElementById('textInput').addEventListener('input', function() {
             if (this.value.trim().length > 0) {
                 document.getElementById('fileInput').disabled = true;
