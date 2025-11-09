@@ -273,7 +273,7 @@ $recent = getRecent();
 </head>
 <body class="bg-gray-900 text-gray-100 min-h-screen p-4">
     <div class="max-w-4xl mx-auto py-8">
-        <h1 class="text-4xl font-bold mb-8 text-center">📋 SimplePaste</h1>
+        <h1 class="text-4xl font-bold mb-8 text-center">📋 Simple Ctrl C / Ctrl V  & Share</h1>
         
         <div class="bg-gray-800 rounded-lg p-8 shadow-xl mb-8">
             <form method="POST" enctype="multipart/form-data" id="pasteForm">
