@@ -1,0 +1,63 @@
+✅ Version française (vouvoiement)
+
+Objet : PDF des QR codes + version serveur B pour tests audio
+
+Bonjour,
+
+Vous trouverez en pièce jointe le PDF contenant l’ensemble des QR codes.
+Chaque QR code renvoie vers une version différente de l’expérience :
+
+Les surveys
+
+Le Webtoon – épisode 1 (dernière version reçue)
+
+La version avec hotspots bloquants (quiz, tips, interactions)
+
+La version avec chatbot
+
+La version sans aucun hotspot
+
+J’ai également ajouté une alternative “serveur B”, car je dois analyser un problème lié à la lecture des sons. Cela me permettra de comparer les deux environnements et d’identifier précisément l’origine du dysfonctionnement.
+
+Pour information, j’ai intégré plusieurs sons et quelques vidéos.
+L’épisode fourni correspond bien à la dernière version du Webtoon 1.
+La partie quiz a été entièrement redesignée.
+Quelques ajustements CSS restent encore à finaliser, mais l’ensemble est déjà pleinement fonctionnel pour vos tests.
+
+Je reste bien sûr à votre disposition si vous souhaitez une autre version ou un regroupement supplémentaire des liens dans le PDF.
+
+Cordialement,
+[Votre nom]
+
+✅ English version
+
+Subject: PDF with QR Codes + Server B Version for Audio Testing
+
+Hello,
+
+Please find attached the PDF containing all the QR codes.
+Each QR code links to a different version of the experience:
+
+The surveys
+
+The Webtoon – Episode 1 (latest version received)
+
+The version with blocking hotspots (quiz, tips, interactions)
+
+The chatbot version
+
+The version without any hotspots
+
+I have also included an alternative “Server B” version, as I need to investigate an issue related to audio playback. Comparing both environments will help me identify the source of the problem more precisely.
+
+For your information, I added several audio elements and a few videos.
+The episode provided is the latest version of Webtoon 1.
+The quiz section has been fully redesigned.
+A few CSS details still need polishing, but everything is already functional and ready for your tests.
+
+If you need an additional version or further grouping of the links in the PDF, feel free to let me know.
+
+Kind regards,
+[Your Name]
+
+Si vous voulez, je peux aussi vous préparer un PDF bien mis en page contenant l’ensemble des textes et QR codes.

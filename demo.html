@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SimplePaste - Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-4xl w-full">
+        <h1 class="text-4xl font-bold mb-8 text-center">📋 SimplePaste</h1>
+        
+        <div class="bg-gray-800 rounded-lg p-8 shadow-xl">
+            <div class="mb-6">
+                <label class="block text-sm font-medium mb-2 text-gray-300">Texte</label>
+                <textarea 
+                    rows="12" 
+                    class="w-full bg-gray-900 border border-gray-700 rounded-lg p-4 text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm"
+                    placeholder="Collez votre texte ici..."
+                ></textarea>
+            </div>
+            
+            <div class="text-center mb-6">
+                <span class="text-gray-500 text-sm">OU</span>
+            </div>
+            
+            <div class="mb-6">
+                <label class="block text-sm font-medium mb-2 text-gray-300">Fichier</label>
+                <input 
+                    type="file" 
+                    class="w-full bg-gray-900 border border-gray-700 rounded-lg p-4 text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:bg-blue-600 file:text-white file:cursor-pointer hover:file:bg-blue-700"
+                >
+            </div>
+            
+            <button 
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-6 rounded-lg transition duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-800"
+            >
+                Partager 🚀
+            </button>
+        </div>
+        
+        <p class="text-center text-gray-500 text-sm mt-6">
+            Ultra simple. Ultra rapide. URLs ultra courtes.
+        </p>
+    </div>
+</body>
+</html>

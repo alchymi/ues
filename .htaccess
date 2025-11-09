@@ -1,0 +1,12 @@
+RewriteEngine On
+RewriteBase /
+
+# Ignorer les fichiers réels
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Capturer l'ID dans l'URL et le passer à index.php
+RewriteRule ^([a-z0-9]{6})$ index.php?id=$1 [L,QSA]
+
+# Capturer download dans l'URL
+RewriteRule ^download/([a-z0-9]{6})$ index.php?download=$1 [L,QSA]
