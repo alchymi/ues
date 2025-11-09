@@ -46,6 +46,33 @@ function generateShortId() {
     return substr(str_shuffle('abcdefghijklmnopqrstuvwxyz0123456789'), 0, 6);
 }
 
+// Route : Suppression d'un paste
+if (isset($_GET['delete']) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $id = preg_replace('/[^a-z0-9]/', '', $_GET['delete']);
+    $file = $data_dir . '/' . $id . '.txt';
+    $meta_file = $data_dir . '/' . $id . '.meta';
+    
+    // Supprimer les fichiers
+    if (file_exists($file)) {
+        unlink($file);
+    }
+    if (file_exists($meta_file)) {
+        unlink($meta_file);
+    }
+    
+    // Retirer de la liste des récents
+    if (file_exists($recent_file)) {
+        $recent = json_decode(file_get_contents($recent_file), true) ?? [];
+        $recent = array_filter($recent, function($item) use ($id) {
+            return $item['id'] !== $id;
+        });
+        file_put_contents($recent_file, json_encode(array_values($recent), JSON_PRETTY_PRINT));
+    }
+    
+    header('Location: /');
+    exit;
+}
+
 // Route : Téléchargement direct d'un fichier
 if (isset($_GET['download'])) {
     $id = preg_replace('/[^a-z0-9]/', '', $_GET['download']);
@@ -293,41 +320,48 @@ $recent = getRecent();
             <h2 class="text-xl font-bold mb-4">📝 Derniers envois</h2>
             <div class="space-y-2">
                 <?php foreach ($recent as $item): ?>
-                    <a href="/<?php echo htmlspecialchars($item['id']); ?>" class="block bg-gray-900 hover:bg-gray-700 rounded-lg p-3 transition duration-200">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-3 flex-1 min-w-0">
-                                <span class="text-2xl flex-shrink-0">
-                                    <?php echo $item['type'] === 'file' ? '📁' : '📝'; ?>
-                                </span>
-                                <div class="flex-1 min-w-0">
-                                    <div class="font-medium truncate">
-                                        <?php 
-                                        if ($item['type'] === 'file') {
-                                            echo htmlspecialchars($item['filename']);
-                                        } else {
-                                            // Lire le début du texte pour l'aperçu
-                                            $paste_file = $data_dir . '/' . $item['id'] . '.txt';
-                                            if (file_exists($paste_file)) {
-                                                $content = file_get_contents($paste_file);
-                                                $preview = mb_substr($content, 0, 50);
-                                                if (mb_strlen($content) > 50) {
-                                                    $preview .= '...';
-                                                }
-                                                echo htmlspecialchars($preview);
-                                            } else {
-                                                echo 'Texte';
+                    <div class="flex items-center gap-2 bg-gray-900 hover:bg-gray-700 rounded-lg p-3 transition duration-200">
+                        <a href="/<?php echo htmlspecialchars($item['id']); ?>" class="flex items-center gap-3 flex-1 min-w-0">
+                            <span class="text-2xl flex-shrink-0">
+                                <?php echo $item['type'] === 'file' ? '📁' : '📝'; ?>
+                            </span>
+                            <div class="flex-1 min-w-0">
+                                <div class="font-medium truncate">
+                                    <?php 
+                                    if ($item['type'] === 'file') {
+                                        echo htmlspecialchars($item['filename']);
+                                    } else {
+                                        // Lire le début du texte pour l'aperçu
+                                        $paste_file = $data_dir . '/' . $item['id'] . '.txt';
+                                        if (file_exists($paste_file)) {
+                                            $content = file_get_contents($paste_file);
+                                            $preview = mb_substr($content, 0, 50);
+                                            if (mb_strlen($content) > 50) {
+                                                $preview .= '...';
                                             }
+                                            echo htmlspecialchars($preview);
+                                        } else {
+                                            echo 'Texte';
                                         }
-                                        ?>
-                                    </div>
-                                    <div class="text-xs text-gray-500">
-                                        <?php echo date('d/m/Y H:i', $item['date']); ?>
-                                    </div>
+                                    }
+                                    ?>
+                                </div>
+                                <div class="text-xs text-gray-500">
+                                    <?php echo date('d/m/Y H:i', $item['date']); ?>
                                 </div>
                             </div>
-                            <code class="text-sm text-blue-400 flex-shrink-0 ml-3"><?php echo htmlspecialchars($item['id']); ?></code>
-                        </div>
-                    </a>
+                            <code class="text-sm text-blue-400 flex-shrink-0"><?php echo htmlspecialchars($item['id']); ?></code>
+                        </a>
+                        <form method="POST" action="/?delete=<?php echo htmlspecialchars($item['id']); ?>" onsubmit="return confirm('Supprimer ce paste ?');" class="flex-shrink-0">
+                            <button 
+                                type="submit"
+                                class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded transition duration-200"
+                                title="Supprimer"
+                            >
+                                🗑️
+                            </button>
+                        </form>
+                    </div>
                 <?php endforeach; ?>
             </div>
         </div>
